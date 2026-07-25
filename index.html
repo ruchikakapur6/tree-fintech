@@ -1,0 +1,802 @@
+<title>Tree Fintech — SAP Security &amp; GRC Consulting</title>
+<style>
+/* ── TOKENS ── */
+:root {
+  --g: #F4F1EA; --g2: #EBE8E0; --ink: #0C1A18; --body: #364A46; --muted: #6E8480;
+  --sage: #4A7A68; --sage-d: #3D6557; --gold: #A87219; --border: #CEC9BE;
+  --card: #FFFFFF; --nav: rgba(244,241,234,0.95); --dark: #0C1917; --dark2: #111E1C;
+  --serif: "Palatino Linotype","Palatino","Book Antiqua","Georgia",ui-serif,serif;
+  --sans: "Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --g:#0C1917;--g2:#101E1C;--ink:#E8E3D8;--body:#A8C0BC;--muted:#6E8884;
+  --sage:#5A9278;--sage-d:#4A8068;--gold:#C4931E;--border:#1E3030;
+  --card:#132220;--nav:rgba(12,25,23,0.95);
+}}
+:root[data-theme="dark"]{
+  --g:#0C1917;--g2:#101E1C;--ink:#E8E3D8;--body:#A8C0BC;--muted:#6E8884;
+  --sage:#5A9278;--sage-d:#4A8068;--gold:#C4931E;--border:#1E3030;
+  --card:#132220;--nav:rgba(12,25,23,0.95);
+}
+:root[data-theme="light"]{
+  --g:#F4F1EA;--g2:#EBE8E0;--ink:#0C1A18;--body:#364A46;--muted:#6E8480;
+  --sage:#4A7A68;--sage-d:#3D6557;--gold:#A87219;--border:#CEC9BE;
+  --card:#FFFFFF;--nav:rgba(244,241,234,0.95);
+}
+
+/* ── RESET ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);font-size:16px;line-height:1.6;color:var(--body);background:var(--g);transition:background .2s,color .2s}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+img{display:block;max-width:100%}
+h1,h2,h3,h4{font-family:var(--serif);color:var(--ink);line-height:1.15;text-wrap:balance;letter-spacing:-0.02em}
+h1{font-size:clamp(2.2rem,5vw,3.8rem);font-weight:400}
+h2{font-size:clamp(1.6rem,3.5vw,2.6rem);font-weight:400}
+h3{font-size:1.125rem;font-weight:600}
+p{max-width:62ch}
+
+/* ── LAYOUT ── */
+.wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 48px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sage);margin-bottom:.875rem}
+.rule{width:36px;height:2px;background:var(--gold);margin:1.25rem 0 2rem}
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+.reveal.vis{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 24px;font-size:.875rem;font-weight:600;border-radius:2px;transition:all .2s;cursor:pointer}
+.btn-dark{background:var(--ink);color:var(--g)}
+.btn-dark:hover{background:var(--sage);color:#fff}
+.btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--border)}
+.btn-ghost:hover{border-color:var(--sage);color:var(--sage)}
+.btn-white{background:#fff;color:var(--sage-d)}
+.btn-white:hover{background:rgba(255,255,255,.9)}
+.btn-outline-white{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.45)}
+.btn-outline-white:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+
+/* ── NAV ── */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--nav);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border);transition:background .2s,box-shadow .2s}
+.nav-inner{display:flex;align-items:center;height:64px;gap:0}
+.logo{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-text{font-family:var(--serif);font-size:1.1rem;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.logo-text em{font-style:normal;color:var(--sage)}
+.nav-links{display:flex;align-items:center;gap:2rem;margin-left:auto;list-style:none}
+.nav-links a{font-size:.875rem;font-weight:500;color:var(--body);transition:color .2s}
+.nav-links a:hover{color:var(--ink)}
+.nav-actions{display:flex;align-items:center;gap:.875rem;margin-left:2.5rem}
+.theme-btn{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--border);color:var(--muted);transition:all .2s;cursor:pointer;flex-shrink:0}
+.theme-btn:hover{border-color:var(--sage);color:var(--sage)}
+
+/* ── HERO ── */
+.hero{min-height:100vh;background:var(--g);display:flex;align-items:center;padding-top:64px}
+.hero-inner{display:grid;grid-template-columns:55% 45%;align-items:center;min-height:calc(100vh - 64px);padding:5rem 0;gap:3rem}
+.hero-text{padding-right:1rem}
+.hero-h1{margin-bottom:1.5rem}
+.hero-h1 em{font-style:normal;color:var(--sage)}
+.hero-lead{font-size:1.0625rem;line-height:1.8;color:var(--body);margin-bottom:2.5rem;max-width:52ch}
+.hero-ctas{display:flex;gap:1rem;flex-wrap:wrap}
+.canvas-wrap{position:relative;width:100%;height:500px}
+#tree-c{width:100%;height:100%;display:block}
+
+/* ── CLIENTS ── */
+.clients{background:var(--g2);padding:2.5rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden}
+.clients-label{text-align:center;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:1.25rem}
+.track{display:flex;gap:4rem;animation:marquee 28s linear infinite;width:max-content}
+.track-logo{font-family:var(--serif);font-size:.9375rem;font-weight:600;color:var(--muted);opacity:.55;white-space:nowrap;letter-spacing:.04em;transition:opacity .2s}
+.track-logo:hover{opacity:1}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.track{animation:none}}
+
+/* ── SERVICES ── */
+.services{background:var(--g);padding:7rem 0}
+.services-hd{max-width:560px;margin-bottom:4rem}
+.services-hd h2{margin-bottom:1rem}
+.services-hd p{color:var(--body);line-height:1.75}
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5px;background:var(--border);border:1.5px solid var(--border)}
+.svc{background:var(--card);padding:2.5rem;position:relative;overflow:hidden;transition:background .2s}
+.svc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);transform:scaleY(0);transform-origin:bottom;transition:transform .25s ease}
+.svc:hover::before{transform:scaleY(1)}
+.svc:hover{background:var(--g2)}
+.svc-icon{width:42px;height:42px;margin-bottom:1.5rem;color:var(--sage)}
+.svc h3{color:var(--ink);margin-bottom:.75rem;letter-spacing:-.01em}
+.svc p{font-size:.9rem;line-height:1.72;color:var(--body);max-width:none}
+
+/* ── STATS ── */
+.stats{background:#0C1917;padding:5rem 0}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{padding:3rem 2.5rem;border-right:1px solid rgba(255,255,255,.07)}
+.stat:last-child{border-right:none}
+.stat-n{font-family:var(--serif);font-size:clamp(2rem,4vw,2.8rem);font-weight:400;color:#E8E3D8;line-height:1;margin-bottom:.5rem;font-variant-numeric:tabular-nums}
+.stat-n sup{color:#C4931E;font-size:1.2rem;vertical-align:super}
+.stat-l{font-size:.8125rem;color:rgba(232,227,216,.45);letter-spacing:.03em;line-height:1.5}
+
+/* ── ABOUT ── */
+.about{background:var(--g2);padding:7rem 0}
+.about-inner{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:start}
+.about-text h2{margin-bottom:1.25rem}
+.about-text>p{color:var(--body);line-height:1.8;margin-bottom:1.25rem}
+.pillars{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin-top:2.5rem}
+.pillar{background:var(--card);padding:1.5rem}
+.pillar h4{font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin-bottom:.5rem}
+.pillar p{font-size:.85rem;line-height:1.65;color:var(--body);max-width:none}
+.about-pull{background:#0C1917;padding:2.5rem;position:relative}
+.pull-mark{font-family:var(--serif);font-size:5rem;line-height:.8;color:#C4931E;opacity:.35;position:absolute;top:1rem;left:1.75rem;pointer-events:none}
+.pull-text{font-family:var(--serif);font-size:1.125rem;line-height:1.75;font-style:italic;color:rgba(232,227,216,.88);padding-top:2.25rem}
+.pull-attr{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#C4931E;margin-top:1.25rem}
+.about-locations{margin-top:1.5rem;display:flex;flex-direction:column;gap:1rem}
+.location{display:flex;flex-direction:column;gap:.2rem}
+.location-city{font-size:.875rem;font-weight:600;color:#E8E3D8}
+.location-detail{font-size:.8rem;color:rgba(232,227,216,.45)}
+
+/* ── PROCESS ── */
+.process{background:var(--g);padding:7rem 0}
+.process-hd{margin-bottom:4rem}
+.process-hd h2{margin-bottom:.75rem}
+.proc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem}
+.proc-step{}
+.step-num{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem}
+.step-dot{width:12px;height:12px;border-radius:50%;background:var(--g);border:2px solid var(--sage);margin-bottom:1.5rem}
+.proc-step h3{color:var(--ink);margin-bottom:.75rem;font-size:1.125rem}
+.proc-step p{font-size:.875rem;line-height:1.75;color:var(--body);max-width:none}
+
+/* ── TESTIMONIALS ── */
+.testi{background:#0C1917;padding:7rem 0}
+.testi-hd{margin-bottom:4rem}
+.testi-hd .eyebrow{color:#C4931E}
+.testi-hd h2{color:#E8E3D8}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.tcard{padding:2.5rem;border:1px solid rgba(255,255,255,.07);transition:border-color .2s}
+.tcard:hover{border-color:rgba(196,147,30,.28)}
+.tcard-q{font-family:var(--serif);font-size:1rem;line-height:1.8;color:rgba(232,227,216,.82);font-style:italic;margin-bottom:2rem}
+.tcard-name{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#C4931E}
+.tcard-role{font-size:.78rem;color:rgba(232,227,216,.38);margin-top:.2rem}
+
+/* ── CTA ── */
+.cta-band{background:var(--sage);padding:6rem 0}
+.cta-inner{display:grid;grid-template-columns:1fr auto;gap:4rem;align-items:center}
+.cta-inner h2{color:#fff;margin-bottom:.875rem}
+.cta-inner>div:first-child p{color:rgba(255,255,255,.72);font-size:1.0625rem;line-height:1.75;max-width:52ch}
+.cta-acts{display:flex;flex-direction:column;gap:.875rem;flex-shrink:0}
+
+/* ── FOOTER ── */
+footer{background:#0E1C1A;padding:5rem 0 2.5rem}
+.foot-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:4rem;padding-bottom:3.5rem;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:2rem}
+.foot-brand .foot-logo{font-family:var(--serif);font-size:1.05rem;color:rgba(232,227,216,.85);margin-bottom:.875rem}
+.foot-brand .foot-logo em{font-style:normal;color:#C4931E}
+.foot-brand p{font-size:.85rem;color:rgba(232,227,216,.38);line-height:1.7;max-width:28ch}
+.foot-col h4{font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(232,227,216,.38);margin-bottom:1.25rem}
+.foot-col ul{list-style:none;display:flex;flex-direction:column;gap:.75rem}
+.foot-col a{font-size:.85rem;color:rgba(232,227,216,.55);transition:color .2s}
+.foot-col a:hover{color:rgba(232,227,216,.9)}
+.foot-bottom{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:rgba(232,227,216,.28)}
+.foot-legal{display:flex;gap:1.5rem}
+.foot-legal a{color:rgba(232,227,216,.28);transition:color .2s}
+.foot-legal a:hover{color:rgba(232,227,216,.55)}
+
+/* ── SERVICE GROUPS ── */
+.svc-group{margin-bottom:3.5rem}
+.svc-group:last-child{margin-bottom:0}
+.svc-group-label{display:flex;align-items:center;gap:1rem;margin-bottom:1.5px}
+.svc-group-label span{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sage);white-space:nowrap}
+.svc-group-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.svc-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.5px;background:var(--border);border:1.5px solid var(--border)}
+.svc-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5px;background:var(--border);border:1.5px solid var(--border)}
+.svc-badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:.875rem;opacity:.85}
+.svc-sub-hd{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sage);margin:1.5rem 0 .75rem;padding-top:1.25rem;border-top:1px solid var(--border)}
+.svc-list{list-style:none;display:flex;flex-direction:column;gap:.5rem;margin-bottom:0}
+.svc-list li{font-size:.8125rem;color:var(--body);padding-left:1.1rem;position:relative;line-height:1.55}
+.svc-list li::before{content:'—';position:absolute;left:0;color:var(--gold);font-size:.7rem;top:.1em}
+.svc-list li strong{color:var(--ink);font-weight:600}
+.svc-benefits{margin-top:1.5rem;padding:1.1rem 1.25rem;background:var(--g2);border-top:2px solid var(--sage)}
+.svc-benefits-hd{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sage);margin-bottom:.625rem}
+.svc-benefits-list{list-style:none;display:flex;flex-direction:column;gap:.35rem}
+.svc-benefits-list li{font-size:.78rem;color:var(--body);padding-left:1.1rem;position:relative;line-height:1.5}
+.svc-benefits-list li::before{content:'✓';position:absolute;left:0;color:var(--sage);font-weight:700;font-size:.7rem;top:.15em}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){
+  .wrap{padding:0 32px}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .stat:nth-child(2){border-right:none}
+  .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid rgba(255,255,255,.07)}
+  .proc-grid{grid-template-columns:1fr 1fr;gap:2.5rem}
+  .about-inner{gap:3.5rem}
+  .foot-top{grid-template-columns:1fr 1fr;gap:2.5rem}
+}
+@media(max-width:768px){
+  .wrap{padding:0 20px}
+  .hero-inner{grid-template-columns:1fr;padding:4rem 0 3rem}
+  .hero-text{padding-right:0}
+  .canvas-wrap{display:none}
+  .nav-links{display:none}
+  .svc-grid{grid-template-columns:1fr}
+  .svc-grid-2{grid-template-columns:1fr}
+  .svc-grid-3{grid-template-columns:1fr}
+  .about-inner{grid-template-columns:1fr}
+  .proc-grid{grid-template-columns:1fr}
+  .testi-grid{grid-template-columns:1fr}
+  .cta-inner{grid-template-columns:1fr}
+  .cta-acts{flex-direction:row;flex-wrap:wrap}
+  .foot-top{grid-template-columns:1fr;gap:2rem}
+  .foot-bottom{flex-direction:column;gap:.75rem;text-align:center}
+  .pillars{grid-template-columns:1fr}
+}
+</style>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <div class="nav-inner">
+      <a href="#" class="logo" aria-label="Tree Fintech">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <line x1="14" y1="26" x2="14" y2="15" stroke="var(--sage)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="14" y1="20" x2="8" y2="14" stroke="var(--sage)" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="14" y1="20" x2="20" y2="14" stroke="var(--sage)" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="8" y1="14" x2="5" y2="8"  stroke="var(--sage)" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="8" y1="14" x2="11" y2="8" stroke="var(--sage)" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="20" y1="14" x2="17" y2="8" stroke="var(--sage)" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="20" y1="14" x2="23" y2="8" stroke="var(--sage)" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="5"  cy="7"  r="2" fill="var(--gold)"/>
+          <circle cx="11" cy="7"  r="2" fill="var(--gold)"/>
+          <circle cx="17" cy="7"  r="2" fill="var(--gold)"/>
+          <circle cx="23" cy="7"  r="2" fill="var(--gold)"/>
+        </svg>
+        <span class="logo-text">Tree <em>Fintech</em></span>
+      </a>
+
+      <ul class="nav-links" role="list">
+        <li><a href="#services">Services</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#process">Process</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button class="theme-btn" id="theme-btn" aria-label="Toggle colour theme">
+          <svg id="ico-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="ico-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <a href="#contact" class="btn btn-dark">Schedule a Call</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" aria-label="Introduction">
+  <div class="wrap">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <p class="eyebrow">SAP Security &amp; GRC Consulting</p>
+        <h1 class="hero-h1">Where Precision<br>Meets <em>Progress.</em></h1>
+        <p class="hero-lead">Tree Fintech delivers specialist SAP security, access governance, and GRC consulting — helping organisations secure their SAP landscape, achieve compliance, and sustain audit-ready controls.</p>
+        <div class="hero-ctas">
+          <a href="#contact" class="btn btn-dark">Schedule a Call</a>
+          <a href="#services" class="btn btn-ghost">Explore Services</a>
+        </div>
+      </div>
+      <div class="canvas-wrap" aria-hidden="true">
+        <canvas id="tree-c"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLIENTS -->
+<section class="clients" aria-label="Clients">
+  <p class="clients-label">Trusted by leading financial institutions</p>
+  <div style="overflow:hidden">
+    <div class="track" aria-hidden="true">
+      <span class="track-logo">Apex Capital</span><span class="track-logo">Meridian Bank</span>
+      <span class="track-logo">Fortis Insurance</span><span class="track-logo">Veritas Payments</span>
+      <span class="track-logo">Axiom Trust</span><span class="track-logo">Castellan Group</span>
+      <span class="track-logo">Stratum Finance</span><span class="track-logo">Volta Partners</span>
+      <span class="track-logo">Apex Capital</span><span class="track-logo">Meridian Bank</span>
+      <span class="track-logo">Fortis Insurance</span><span class="track-logo">Veritas Payments</span>
+      <span class="track-logo">Axiom Trust</span><span class="track-logo">Castellan Group</span>
+      <span class="track-logo">Stratum Finance</span><span class="track-logo">Volta Partners</span>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="services" aria-labelledby="svc-h">
+  <div class="wrap">
+    <header class="services-hd reveal">
+      <p class="eyebrow">Our Services</p>
+      <h2 id="svc-h">End-to-end SAP security<br>and governance expertise.</h2>
+      <div class="rule"></div>
+      <p>From security assessments and role design through GRC implementation and three-lines-of-defence frameworks — we cover the full SAP security and compliance lifecycle.</p>
+    </header>
+    <!-- SAP Application Security -->
+    <div class="svc-group reveal">
+      <div class="svc-group-label"><span>SAP Application Security</span></div>
+      <div class="svc-grid-2">
+
+        <div class="svc">
+          <div class="svc-badge">Assessment &amp; Audit</div>
+          <svg class="svc-icon" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+            <rect x="7" y="7" width="28" height="28"/><line x1="13" y1="17" x2="29" y2="17"/>
+            <line x1="13" y1="23" x2="22" y2="23"/><line x1="13" y1="29" x2="25" y2="29"/>
+            <circle cx="30" cy="30" r="5" stroke-width="1.6"/><line x1="33.5" y1="33.5" x2="37" y2="37"/>
+          </svg>
+          <h3>SAP Security Assessment &amp; Audit</h3>
+          <p>Comprehensive assessment of your SAP security posture. We identify vulnerabilities, gaps, and areas for improvement — delivering compliance audits against relevant regulations and standards, with clear remediation recommendations.</p>
+          <p style="margin-top:1rem;font-size:.82rem;color:var(--muted)">Includes: SoD analysis · ITGC audits · S/4HANA security reviews · Licence cleanup</p>
+        </div>
+
+        <div class="svc">
+          <div class="svc-badge">Role Design</div>
+          <svg class="svc-icon" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+            <circle cx="14" cy="14" r="7"/><circle cx="28" cy="28" r="7"/>
+            <line x1="19" y1="19" x2="23" y2="23"/><line x1="7" y1="21" x2="21" y2="21" stroke-dasharray="2 2"/>
+          </svg>
+          <h3>SAP Role Design &amp; Optimisation</h3>
+          <p>Design, review, and optimisation of SAP roles and authorisations. We execute segregation of duties analysis and remediation, role restructuring aligned to business processes, and role mining to enforce least-privilege access.</p>
+          <p style="margin-top:1rem;font-size:.82rem;color:var(--muted)">Includes: SoD remediation · S/4HANA journey accelerators · Access remediation</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SAP Access Governance -->
+    <div class="svc-group reveal">
+      <div class="svc-group-label"><span>SAP Access Governance</span></div>
+      <div class="svc-grid-2">
+
+        <div class="svc">
+          <div class="svc-badge">GRC Access Control</div>
+          <svg class="svc-icon" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+            <polygon points="21,5 37,15 37,27 21,37 5,27 5,15"/><circle cx="21" cy="21" r="5"/>
+            <line x1="21" y1="5" x2="21" y2="16"/><line x1="21" y1="26" x2="21" y2="37"/>
+          </svg>
+          <h3>SAP Access Control Implementation</h3>
+          <p>End-to-end implementation of SAP Access Control (GRC AC) solutions — configuration and customisation of access control modules, rule set design for automated risk analysis, and integration with identity management systems for streamlined access governance.</p>
+        </div>
+
+        <div class="svc">
+          <div class="svc-badge">Identity &amp; Access</div>
+          <svg class="svc-icon" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+            <circle cx="21" cy="14" r="7"/><path d="M7 37c0-7.7 6.3-14 14-14s14 6.3 14 14"/>
+            <line x1="29" y1="22" x2="37" y2="14"/><polyline points="33,14 37,14 37,18"/>
+          </svg>
+          <h3>SAP IAG Implementation</h3>
+          <p>End-to-end implementation of SAP Identity and Access Governance — covering Access Control, Identity Management, and GRC modules, with seamless integration into existing SAP environments for unified user provisioning and access management.</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 3 Lines of Defence -->
+    <div class="svc-group reveal">
+      <div class="svc-group-label"><span>3 Lines of Defence</span></div>
+      <div class="svc-grid-3">
+
+        <!-- Process Control -->
+        <div class="svc">
+          <div class="svc-badge">Process Control</div>
+          <svg class="svc-icon" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+            <rect x="5" y="14" width="13" height="21"/><rect x="24" y="7" width="13" height="28"/>
+            <line x1="5" y1="35" x2="37" y2="35"/>
+            <polyline points="9,26 12,22 15,26"/>
+          </svg>
+          <h3>SAP Process Control Implementation</h3>
+          <p>Embed continuous control monitoring at the first line — configuring SAP Process Control to align with your business processes and deliver automated, real-time assurance across financial and operational controls.</p>
+          <p class="svc-sub-hd">Our Services</p>
+          <ul class="svc-list">
+            <li>End-to-end SAP Process Control implementation</li>
+            <li>Control framework design and configuration</li>
+            <li>Automated control monitoring setup</li>
+            <li>Non-SAP system integration</li>
+            <li>Control self-assessment (CSA) deployment</li>
+            <li>Remediation workflow configuration</li>
+            <li>Regulatory compliance mapping (SOX, DORA, ISO 27001)</li>
+            <li>Management reporting and dashboards</li>
+          </ul>
+          <div class="svc-benefits">
+            <div class="svc-benefits-hd">Business Benefits</div>
+            <ul class="svc-benefits-list">
+              <li>Replace labour-intensive manual testing with continuous automated monitoring</li>
+              <li>Centralise control evidence and documentation in a single auditable repository</li>
+              <li>Reduce time-to-remediation through structured escalation and workflow automation</li>
+              <li>Achieve real-time visibility of control health across all business processes</li>
+              <li>Demonstrate regulatory compliance with traceable, audit-ready evidence</li>
+              <li>Improve first-line accountability through structured ownership and self-assessment</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Risk Management -->
+        <div class="svc">
+          <div class="svc-badge">Risk Management</div>
+          <svg class="svc-icon" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+            <polygon points="21,5 37,15 37,27 21,37 5,27 5,15"/>
+            <line x1="21" y1="13" x2="21" y2="23"/><circle cx="21" cy="28" r="1.5" fill="currentColor" stroke="none"/>
+          </svg>
+          <h3>SAP Risk Management</h3>
+          <p>Detect and evaluate risks and opportunities across your SAP landscape — building a structured, technology-enabled risk function that connects risk appetite to operational decision-making.</p>
+          <p class="svc-sub-hd">Our Services</p>
+          <ul class="svc-list">
+            <li>End-to-end SAP GRC Risk Management implementation</li>
+            <li>Risk universe design and taxonomy</li>
+            <li>Risk assessment methodology and scoring</li>
+            <li>Control activity design and residual risk tracking</li>
+            <li>Risk mitigation strategy and action planning</li>
+            <li>Key Risk Indicator (KRI) configuration</li>
+            <li>Integration with SAP Process Control</li>
+            <li>Regulatory risk mapping (SOX, Basel, DORA)</li>
+            <li>Risk reporting, heat maps, and dashboards</li>
+            <li>Continuous risk monitoring programme</li>
+          </ul>
+          <div class="svc-benefits">
+            <div class="svc-benefits-hd">Business Benefits</div>
+            <ul class="svc-benefits-list">
+              <li>Establish a structured, technology-enabled enterprise risk management function</li>
+              <li>Connect risk appetite to day-to-day operational and financial decision-making</li>
+              <li>Gain real-time visibility of your risk landscape through automated KRI monitoring</li>
+              <li>Reduce residual risk exposure through targeted, trackable mitigation action plans</li>
+              <li>Demonstrate a credible risk management posture to regulators, auditors, and boards</li>
+              <li>Break down risk silos by integrating risk, control, and audit data in a single platform</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Audit Management -->
+        <div class="svc">
+          <div class="svc-badge">Audit Management</div>
+          <svg class="svc-icon" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+            <rect x="8" y="5" width="26" height="32" rx="1"/>
+            <line x1="14" y1="14" x2="28" y2="14"/><line x1="14" y1="20" x2="28" y2="20"/>
+            <line x1="14" y1="26" x2="22" y2="26"/>
+            <polyline points="24,30 27,33 33,25" stroke-width="1.8"/>
+          </svg>
+          <h3>SAP Audit Management Implementation</h3>
+          <p>Elevate internal audit from a periodic exercise to a continuous assurance function — leveraging SAP Audit Management to deliver risk-based, evidence-driven audits integrated with your first and second lines of defence.</p>
+          <p class="svc-sub-hd">Our Services</p>
+          <ul class="svc-list">
+            <li>End-to-end SAP Audit Management implementation</li>
+            <li>Risk-based audit universe design</li>
+            <li>Annual audit plan configuration</li>
+            <li>Fieldwork and workpaper management</li>
+            <li>Finding and recommendation tracking</li>
+            <li>Integration with SAP Process Control &amp; Risk Management</li>
+            <li>Follow-up audit automation</li>
+            <li>Regulatory and ITGC audit support (SOX, DORA)</li>
+          </ul>
+          <div class="svc-benefits">
+            <div class="svc-benefits-hd">Business Benefits</div>
+            <ul class="svc-benefits-list">
+              <li>Deliver risk-based audit programmes with full traceability from universe to finding</li>
+              <li>Replace disconnected spreadsheets with a centralised, real-time audit management platform</li>
+              <li>Integrate audit findings with risk and control data for organisation-wide assurance visibility</li>
+              <li>Accelerate audit cycles through structured workpaper templates and automated workflows</li>
+              <li>Improve finding remediation rates with tracked, time-bound management action plans</li>
+              <li>Demonstrate third-line independence and coverage to external auditors and regulators</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats" aria-label="Key metrics">
+  <div class="wrap">
+    <div class="stats-grid">
+      <div class="stat reveal"><div class="stat-n" data-count="12">0<sup>+</sup></div><div class="stat-l">Years of SAP Security Expertise</div></div>
+      <div class="stat reveal"><div class="stat-n" data-count="150">0<sup>+</sup></div><div class="stat-l">SAP GRC Engagements Delivered</div></div>
+      <div class="stat reveal"><div class="stat-n" data-count="40">0<sup>+</sup></div><div class="stat-l">Clients Across 15 Countries</div></div>
+      <div class="stat reveal"><div class="stat-n" data-count="500">0<sup>+</sup></div><div class="stat-l">SoD Conflicts Remediated</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about" aria-labelledby="about-h">
+  <div class="wrap">
+    <div class="about-inner">
+      <div class="about-text reveal">
+        <p class="eyebrow">About Tree Fintech</p>
+        <h2 id="about-h">Deep roots.<br>Broad reach.</h2>
+        <div class="rule"></div>
+        <p>Tree Fintech was built on a single conviction: that organisations running SAP deserve a consulting partner who understands both the technology and the regulatory landscape — not one at the expense of the other.</p>
+        <p>We specialise exclusively in SAP security and GRC. That focus means deeper expertise, faster delivery, and practitioners who have seen your exact challenge across dozens of engagements. No outsourcing. No junior teams left unsupported.</p>
+        <div class="pillars">
+          <div class="pillar"><h4>SAP-Exclusive Focus</h4><p>We work only in SAP security and GRC — it shows in the depth of every engagement we deliver.</p></div>
+          <div class="pillar"><h4>Senior-Led</h4><p>The people who scope your engagement are the people who deliver it, from kickoff through completion.</p></div>
+          <div class="pillar"><h4>Tool-Agnostic</h4><p>No vendor affiliations. We recommend the right SAP GRC modules and configuration for your context.</p></div>
+          <div class="pillar"><h4>Audit-Ready</h4><p>Every control, role, and remediation we deliver is designed to hold up under internal and external audit.</p></div>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="about-pull">
+          <div class="pull-mark">&ldquo;</div>
+          <p class="pull-text">Effective SAP security isn&rsquo;t just about locking things down. It&rsquo;s about designing access that enables the business to operate — safely, efficiently, and audit-ready from day one.</p>
+          <div class="pull-attr">Tree Fintech — Founding Principles</div>
+        </div>
+        <div class="about-locations" style="margin-top:1.5rem">
+          <div style="background:#0C1917;padding:1.25rem 1.5rem;display:flex;justify-content:space-between;align-items:center;border-top:2px solid #C4931E">
+            <div>
+              <div style="font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#C4931E;margin-bottom:.25rem">Headquarters</div>
+              <div style="font-size:.9rem;color:rgba(232,227,216,.85);font-family:var(--serif)">Global Operations</div>
+            </div>
+            <div style="text-align:right;font-size:.78rem;color:rgba(232,227,216,.4);line-height:1.6">Americas · EMEA<br>Asia-Pacific</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process" id="process" aria-labelledby="proc-h">
+  <div class="wrap">
+    <header class="process-hd reveal">
+      <p class="eyebrow">How We Work</p>
+      <h2 id="proc-h">A rigorous process,<br>not a template.</h2>
+    </header>
+    <div class="proc-grid">
+      <div class="proc-step reveal">
+        <div class="step-num">Step 1</div>
+        <div class="step-dot"></div>
+        <h3>Discovery</h3>
+        <p>We listen before we propose. Engagement begins with deep discovery into your regulatory environment, technical debt, organisational structure, and strategic objectives.</p>
+      </div>
+      <div class="proc-step reveal">
+        <div class="step-num">Step 2</div>
+        <div class="step-dot"></div>
+        <h3>Design</h3>
+        <p>We architect solutions that fit. No copy-paste frameworks. Every engagement is scoped and designed for your specific operating context, constraints, and ambitions.</p>
+      </div>
+      <div class="proc-step reveal">
+        <div class="step-num">Step 3</div>
+        <div class="step-dot"></div>
+        <h3>Delivery</h3>
+        <p>We execute with precision. Our consultants work alongside your teams, maintaining full transparency and milestone accountability from start to completion.</p>
+      </div>
+      <div class="proc-step reveal">
+        <div class="step-num">Step 4</div>
+        <div class="step-dot"></div>
+        <h3>Optimisation</h3>
+        <p>We stay until it&rsquo;s right. Post-implementation, we review outcomes against objectives and optimise until performance is validated against the targets we set together.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testi" aria-labelledby="testi-h">
+  <div class="wrap">
+    <header class="testi-hd reveal">
+      <p class="eyebrow">Client Perspectives</p>
+      <h2 id="testi-h">What our clients say.</h2>
+    </header>
+    <div class="testi-grid">
+      <div class="tcard reveal">
+        <p class="tcard-q">&ldquo;Tree Fintech redesigned our entire SAP role architecture ahead of our S/4HANA migration. The SoD remediation alone would have taken us twice as long with any other firm. Clean, thorough, audit-ready.&rdquo;</p>
+        <div class="tcard-name">Head of SAP Centre of Excellence</div>
+        <div class="tcard-role">Global Financial Services Group</div>
+      </div>
+      <div class="tcard reveal">
+        <p class="tcard-q">&ldquo;Their SAP GRC Access Control implementation was delivered on time and passed our external audit first attempt. The rule set design was the best we have seen — practical, not just technically correct.&rdquo;</p>
+        <div class="tcard-name">Chief Information Security Officer</div>
+        <div class="tcard-role">Regional Insurance Group</div>
+      </div>
+      <div class="tcard reveal">
+        <p class="tcard-q">&ldquo;We engaged Tree Fintech for an ITGC audit and SAP Process Control implementation. The depth of their SAP knowledge is unlike anything we experienced from the larger generalist firms.&rdquo;</p>
+        <div class="tcard-name">VP Internal Audit</div>
+        <div class="tcard-role">Multinational Manufacturing Group</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-band" id="contact" aria-labelledby="cta-h">
+  <div class="wrap">
+    <div class="cta-inner">
+      <div>
+        <h2 id="cta-h">Ready to move forward?</h2>
+        <p>Whether you face a regulatory deadline, a technology transition, or a risk management challenge — we are ready to help you navigate it. Let&rsquo;s talk.</p>
+      </div>
+      <div class="cta-acts">
+        <a href="mailto:hello@tree-fintech.com" class="btn btn-white">Schedule a Call</a>
+        <a href="#services" class="btn btn-outline-white">View Services</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <div class="foot-logo">Tree <em>Fintech</em></div>
+        <p>Specialist SAP security and GRC consulting. Role design, access governance, process control, and audit management — delivered with precision.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#services">SAP Security Assessment</a></li>
+          <li><a href="#services">Role Design &amp; SoD</a></li>
+          <li><a href="#services">SAP Access Control (GRC)</a></li>
+          <li><a href="#services">SAP IAG Implementation</a></li>
+          <li><a href="#services">SAP Process Control</a></li>
+          <li><a href="#services">SAP Risk Management</a></li>
+          <li><a href="#services">SAP Audit Management</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#process">Process</a></li>
+          <li><a href="#">Insights</a></li>
+          <li><a href="#">Careers</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:hello@tree-fintech.com">hello@tree-fintech.com</a></li>
+          <li><a href="#">LinkedIn</a></li>
+          <li><a href="#contact">Schedule a Call</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>&copy; 2025 Tree Fintech. All rights reserved.</span>
+      <div class="foot-legal"><a href="#">Privacy Policy</a><a href="#">Terms of Use</a></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── THEME ── */
+const root = document.documentElement;
+const btn  = document.getElementById('theme-btn');
+const sun  = document.getElementById('ico-sun');
+const moon = document.getElementById('ico-moon');
+
+function isDark(){
+  return root.dataset.theme === 'dark' ||
+    (!root.dataset.theme && matchMedia('(prefers-color-scheme:dark)').matches);
+}
+function applyTheme(dark){
+  root.dataset.theme = dark ? 'dark' : 'light';
+  sun.style.display  = dark ? 'block' : 'none';
+  moon.style.display = dark ? 'none'  : 'block';
+}
+applyTheme(isDark());
+btn.addEventListener('click', () => applyTheme(!isDark()));
+
+/* ── NAV SHADOW ── */
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').style.boxShadow =
+    scrollY > 10 ? '0 2px 24px rgba(0,0,0,.1)' : 'none';
+}, {passive:true});
+
+/* ── CANVAS TREE ── */
+(function(){
+  const canvas = document.getElementById('tree-c');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H, dpr, branches = [], t0 = null;
+
+  function colors(){
+    return isDark()
+      ? {sage:'#5A9278', gold:'#C4931E'}
+      : {sage:'#4A7A68', gold:'#A87219'};
+  }
+
+  function lerp(a, b, t){ return a + (b-a)*t }
+  function parseHex(h){ return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)] }
+  function lerpCol(h1, h2, t){
+    const [r1,g1,b1]=parseHex(h1), [r2,g2,b2]=parseHex(h2);
+    return `rgb(${Math.round(lerp(r1,r2,t))},${Math.round(lerp(g1,g2,t))},${Math.round(lerp(b1,b2,t))})`;
+  }
+
+  function build(){
+    branches = [];
+    const cx = W * 0.5;
+
+    function add(x1,y1,ang,len,depth,delay){
+      if(depth < 0 || len < 5) return;
+      const x2 = x1 + Math.cos(ang)*len;
+      const y2 = y1 + Math.sin(ang)*len;
+      const dur = (len / 88) * 1000;
+      branches.push({x1,y1,x2,y2,delay,dur,depth,MAX:5});
+      const next = delay + dur;
+      const sp = 0.46 - depth * 0.04;
+      add(x2,y2, ang - sp,      len * 0.67, depth-1, next);
+      add(x2,y2, ang + sp*0.88, len * 0.61, depth-1, next);
+      if(depth === 4) add(x2,y2, ang - 0.08, len * 0.48, depth-2, next + dur*0.25);
+    }
+
+    add(cx, H+4, -Math.PI/2, H*0.27, 5, 0);
+  }
+
+  function resize(){
+    const wrap = canvas.parentElement;
+    W = wrap.offsetWidth; H = wrap.offsetHeight;
+    dpr = devicePixelRatio || 1;
+    canvas.width  = W * dpr; canvas.height = H * dpr;
+    canvas.style.width = W+'px'; canvas.style.height = H+'px';
+    ctx.scale(dpr, dpr);
+    build();
+    t0 = null;
+  }
+
+  function frame(ts){
+    requestAnimationFrame(frame);
+    if(!t0) t0 = ts;
+    const elapsed = ts - t0;
+    const c = colors();
+    ctx.clearRect(0,0,W,H);
+
+    for(const b of branches){
+      if(elapsed < b.delay) continue;
+      const raw = Math.min(1,(elapsed - b.delay)/b.dur);
+      const t   = raw*raw*(3-2*raw); // smoothstep
+      const ex  = b.x1 + (b.x2-b.x1)*t;
+      const ey  = b.y1 + (b.y2-b.y1)*t;
+      const dr  = (b.MAX - b.depth) / b.MAX;
+      const col = dr < 0.55 ? lerpCol(c.sage, c.sage, 0) : lerpCol(c.sage, c.gold, (dr-0.55)/0.45);
+      ctx.beginPath();
+      ctx.moveTo(b.x1, b.y1);
+      ctx.lineTo(ex, ey);
+      ctx.strokeStyle = col;
+      ctx.lineWidth   = Math.max(0.6, b.depth * 1.55);
+      ctx.globalAlpha = 0.45 + (b.depth / b.MAX) * 0.55;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      if(b.depth === 0 && raw >= 1){
+        const pulse = 0.72 + 0.28 * Math.sin((elapsed - b.delay - b.dur) / 900);
+        ctx.beginPath();
+        ctx.arc(b.x2, b.y2, 3.2 * pulse, 0, Math.PI*2);
+        ctx.fillStyle = c.gold;
+        ctx.globalAlpha = 0.75 * pulse;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+
+  resize();
+  requestAnimationFrame(frame);
+  window.addEventListener('resize', ()=>{ resize(); }, {passive:true});
+})();
+
+/* ── SCROLL REVEAL ── */
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('vis'); obs.unobserve(e.target); } });
+}, {threshold:0.1, rootMargin:'0px 0px -32px 0px'});
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+/* ── COUNT-UP STATS ── */
+const countObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(!e.isIntersecting) return;
+    const el  = e.target;
+    const end = parseInt(el.dataset.count,10);
+    const sup = el.querySelector('sup')?.outerHTML || '';
+    let start = null;
+    (function tick(ts){
+      if(!start) start = ts;
+      const p = Math.min(1,(ts-start)/1800);
+      const ease = 1-Math.pow(1-p,3);
+      el.innerHTML = Math.round(end*ease) + sup;
+      if(p < 1) requestAnimationFrame(tick);
+    })(performance.now());
+    countObs.unobserve(el);
+  });
+}, {threshold:0.6});
+document.querySelectorAll('[data-count]').forEach(el => countObs.observe(el));
+</script>
