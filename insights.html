@@ -80,8 +80,10 @@ p{max-width:62ch}
 :root[data-theme="dark"] .lg-dark{display:block}
 :root[data-theme="dark"] .lg-light{display:none}
 .foot-logo-img{height:96px;width:auto;display:block;margin-bottom:1rem}
-.logo-text{font-family:var(--serif);font-size:1.1rem;font-weight:600;color:var(--ink);letter-spacing:-.01em}
-.logo-text em{font-style:normal;color:var(--sage)}
+.logo-text{font-family:var(--serif);font-size:1.35rem;white-space:nowrap;font-weight:600;color:var(--lg3);letter-spacing:-.01em}
+.logo-text em{font-style:normal;color:var(--brown)}
+@media(max-width:480px){.logo-img{height:50px}.logo{gap:8px}.logo-text{font-size:1.1rem}.nav-actions{gap:8px}.nav-actions .btn{padding:9px 13px;white-space:nowrap;font-size:.8rem}}
+@media(max-width:379px){.nav-actions .btn{display:none}}
 .nav-links{display:flex;align-items:center;gap:2rem;margin-left:auto;list-style:none}
 .nav-links a{font-size:.875rem;font-weight:500;color:var(--body);transition:color .2s}
 .nav-links a:hover{color:var(--ink)}
@@ -258,8 +260,9 @@ footer{background:#0E1C1A;padding:5rem 0 2.5rem}
   <div class="wrap">
     <div class="nav-inner">
       <a href="index.html" class="logo" aria-label="Tree Fintech home">
-        <img class="logo-img lg-light" src="logo.png" alt="Tree Fintech" width="65" height="66">
-        <img class="logo-img lg-dark" src="logo-dark.png" alt="Tree Fintech" width="65" height="66">
+        <img class="logo-img lg-light" src="logo.png" alt="" width="65" height="66">
+        <img class="logo-img lg-dark" src="logo-dark.png" alt="" width="65" height="66">
+        <span class="logo-text">Tree <em>Fintech</em></span>
       </a>
 
       <ul class="nav-links" role="list">
@@ -326,6 +329,8 @@ footer{background:#0E1C1A;padding:5rem 0 2.5rem}
 .md code{font-size:.9em;background:var(--card);border:1px solid var(--border);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
 .md pre{background:var(--card);border:1px solid var(--border);padding:1rem;overflow-x:auto}.md pre code{border:0;padding:0}
 .md img{max-width:100%;height:auto}
+.md table{border-collapse:collapse;width:100%;display:block;overflow-x:auto;font-size:.95rem}.md th,.md td{border:1px solid var(--border);padding:.5rem .75rem;text-align:left}.md th{background:var(--card);color:var(--ink)}
+.md hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
 .md strong{color:var(--ink)}
 .bios{margin-top:3.5rem;padding-top:2rem;border-top:1px solid var(--border);display:grid;gap:1.25rem}
 .bios h2{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sage)}
@@ -401,6 +406,9 @@ body.reading .ins-body{padding-top:calc(80px + 2.5rem);background:var(--g)}
   </div>
 </footer>
 
+<script src="vendor/js-yaml.min.js"></script>
+<script src="vendor/marked.umd.js"></script>
+<script src="vendor/purify.min.js"></script>
 <script>
 /* ── THEME ── */
 const root = document.documentElement;
@@ -453,7 +461,8 @@ const countObs = new IntersectionObserver(entries => {
 document.querySelectorAll('[data-count]').forEach(el => countObs.observe(el));
 
 /* ── INSIGHTS BLOG ──
-   Posts live in posts/ as Markdown files listed in posts/posts.json.
+   Posts are Markdown files in posts/, written in the editor at /admin.
+   The list of posts comes from the GitHub repo (falls back to posts/posts.json).
    Writers live in authors.json; a post can name any number of them. */
 {
   const view=document.getElementById('view'), q=document.getElementById('q'),
@@ -461,11 +470,16 @@ document.querySelectorAll('[data-count]').forEach(el => countObs.observe(el));
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const safeUrl=u=>/^(https?:|mailto:|\/|\.\/|#|[\w-]+\.(html|md|png|jpe?g|webp|gif)$|images\/)/i.test(u)?u:'#';
   let posts=[], authors={}, who='all';
+  const REPO='ruchikakapur6/tree-fintech', BRANCH='master';
 
   // "key: value" front matter between --- lines; [a, b] or "a, b" become lists
   function parse(name,text){
-    const m=text.match(/^---\s*\n([\s\S]*?)\n---\s*\n?([\s\S]*)$/), meta={};
-    if(m) m[1].split('\n').forEach(l=>{const i=l.indexOf(':');if(i<1)return;
+    const m=text.replace(/\r/g,'').match(/^---\s*\n([\s\S]*?)\n---\s*\n?([\s\S]*)$/); let meta={};
+    if(m&&window.jsyaml){try{meta=jsyaml.load(m[1],{schema:jsyaml.CORE_SCHEMA})||{}}catch(e){meta={}}
+      const list=v=>Array.isArray(v)?v.map(String):v?String(v).split(',').map(x=>x.trim()).filter(Boolean):[];
+      meta.authors=list(meta.authors);meta.tags=list(meta.tags);meta.draft=String(meta.draft??'');
+      meta.date=meta.date instanceof Date?meta.date.toISOString().slice(0,10):String(meta.date??'').slice(0,10);}
+    else if(m) m[1].split('\n').forEach(l=>{const i=l.indexOf(':');if(i<1)return;
       const k=l.slice(0,i).trim().toLowerCase(); let v=l.slice(i+1).trim();
       if(k==='authors'||k==='tags'){v=v.replace(/^\[|\]$/g,'').split(',').map(s=>s.trim().replace(/^["']|["']$/g,'')).filter(Boolean)}
       else v=v.replace(/^["']|["']$/g,'');
@@ -501,6 +515,14 @@ document.querySelectorAll('[data-count]').forEach(el => countObs.observe(el));
       out.push(`<p>${inline(p.join(' '))}</p>`);
     }
     return out.join('\n');
+  }
+
+  function render(src){
+    if(window.marked&&window.DOMPurify){
+      const html=DOMPurify.sanitize(marked.parse(src,{gfm:true,breaks:false}));
+      return html.replace(/<img /g,'<img loading="lazy" ');
+    }
+    return md(src);
   }
 
   const person=id=>authors[id]||{name:id.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())};
@@ -539,7 +561,7 @@ document.querySelectorAll('[data-count]').forEach(el => countObs.observe(el));
       <h1>${esc(p.title)}</h1>
       ${p.summary?`<p class="lede">${esc(p.summary)}</p>`:''}
       <div class="byline">${p.authors.map(id=>{const a=person(id);return`<div class="person">${av(id)}<div><b>${esc(a.name)}</b>${a.role?`<span>${esc(a.role)}</span>`:''}</div></div>`}).join('')}</div>
-      <div class="md">${md(p.body)}</div>
+      <div class="md">${render(p.body)}</div>
       ${p.authors.length?`<div class="bios"><h2>About the ${p.authors.length>1?'authors':'author'}</h2>${p.authors.map(id=>{const a=person(id);return`
         <div class="bio">${av(id)}<div><b style="color:var(--ink)">${esc(a.name)}</b>${a.role?` <span style="color:var(--muted);font-size:.85rem">· ${esc(a.role)}</span>`:''}
         ${a.bio?`<p>${esc(a.bio)}</p>`:''}${a.linkedin?`<a href="${esc(safeUrl(a.linkedin))}" rel="noopener">LinkedIn profile</a>`:''}</div></div>`}).join('')}</div>`:''}
@@ -564,10 +586,30 @@ document.querySelectorAll('[data-count]').forEach(el => countObs.observe(el));
   q.addEventListener('input',list);
   addEventListener('hashchange',route);
 
+  async function postFiles(){
+    try{
+      const c=sessionStorage.getItem('tf-posts');
+      if(c){const {t,files}=JSON.parse(c);if(Date.now()-t<120000)return files}
+    }catch(e){}
+    try{
+      const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),4000);
+      const r=await fetch(`https://api.github.com/repos/${REPO}/contents/posts?ref=${BRANCH}`,{headers:{Accept:'application/vnd.github+json'},signal:ctl.signal});
+      clearTimeout(tm);
+      if(r.ok){
+        const files=(await r.json()).filter(f=>f.type==='file'&&/\.md$/i.test(f.name)).map(f=>f.name);
+        try{sessionStorage.setItem('tf-posts',JSON.stringify({t:Date.now(),files}))}catch(e){}
+        return files;
+      }
+    }catch(e){}
+    return fetch('posts/posts.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
+  }
+
   (async()=>{
     try{
-      const [idx,au]=await Promise.all([fetch('posts/posts.json').then(r=>r.json()),fetch('authors.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
-      authors=au||{};
+      const [idx,au]=await Promise.all([postFiles(),fetch('authors.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+      authors={};
+      if(au&&Array.isArray(au.authors)) au.authors.forEach(a=>{if(a&&a.name)authors[a.name]=a});
+      else if(au) Object.entries(au).forEach(([k,a])=>{authors[k]=a;if(a&&a.name)authors[a.name]=a});
       const files=await Promise.all(idx.map(f=>fetch('posts/'+f).then(r=>r.ok?r.text():null).then(t=>t&&parse(f,t)).catch(()=>null)));
       posts=files.filter(p=>p&&!p.draft).sort((a,b)=>b.date.localeCompare(a.date));
       renderChips(); route();

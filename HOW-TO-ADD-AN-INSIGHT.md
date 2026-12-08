@@ -1,54 +1,30 @@
 # How to publish an Insight
 
-Everything happens in this GitHub repository. No coding is needed.
+## Writing a post
 
-## 1. Make sure every writer is in `authors.json`
+1. Go to **/admin** on your site (for example `https://tree-fintech-production.up.railway.app/admin`).
+2. Choose **Sign In Using Access Token** and paste your GitHub token. The browser remembers it.
+3. Open **Insights → New Insight**.
+4. Fill in the title, date, writers (pick one or more), summary and the article.
+5. Click **Save**. The article is live on the Insights page within a couple of minutes.
 
-Each writer has a short id (lowercase, hyphens, no spaces) and their details:
+To keep a post hidden while you work on it, switch on **Save as draft** and save. Switch it off when it's ready.
 
-```json
-"jane-smith": {
-  "name": "Jane Smith",
-  "role": "Senior SAP GRC Consultant",
-  "bio": "Jane leads Access Control implementations for financial services clients.",
-  "linkedin": "https://www.linkedin.com/in/...",
-  "photo": "images/jane-smith.jpg"
-}
-```
+## Adding a writer
 
-`role`, `bio`, `linkedin` and `photo` are optional. Without a photo, the site shows the person's initials.
-To use a photo, upload it to an `images` folder and put its path in `photo`.
+Open **Team → Writers**, click **Add Writer**, and fill in their name, role, short bio, LinkedIn link and photo.
+They then appear in the **Writers** list on every post.
 
-## 2. Add the post file
+## The GitHub token (one-time setup)
 
-In the `posts` folder, click **Add file → Create new file**, name it something like
-`sod-risks-in-s4hana.md` (the name becomes the post's web address), and start it with:
+1. On GitHub, open **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
+2. Name it `Insights editor`, set the expiry to the longest allowed, and under **Repository access** choose **Only select repositories → tree-fintech**.
+3. Under **Permissions → Repository permissions**, set **Contents** to **Read and write**.
+4. Click **Generate token** and copy it. Paste it into the editor's sign-in box.
 
-```
----
-title: Five SoD risks that surface after an S/4HANA migration
-date: 2027-01-15
-authors: [ruchika-kapur, jane-smith]
-tags: [Access Control, S/4HANA]
-summary: One or two sentences shown on the Insights page.
----
+Keep the token private, like a password. If it expires or leaks, delete it on GitHub and generate a new one.
 
-Your article starts here.
-```
+## Behind the scenes
 
-List as many writers in `authors` as you like, separated by commas.
-Add `draft: true` to the top section to hide a post until it's ready.
-
-## 3. List it in `posts/posts.json`
-
-Add the file name to the list (keep the quotes and commas):
-
-```json
-[
-  "sod-risks-in-s4hana.md",
-  "sample-first-insight.md"
-]
-```
-
-Commit the changes. The post appears on the site after the next deploy, usually within a minute or two.
-Posts are shown newest first, by their `date`.
+Posts are saved as Markdown files in the `posts` folder and writers in `authors.json`.
+You can still edit those files on GitHub directly if you ever need to.

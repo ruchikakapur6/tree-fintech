@@ -1,0 +1,88 @@
+# Tree Fintech — Insights editor (Sveltia CMS)
+# Open yourdomain.com/admin, choose "Sign In Using Access Token" and paste your GitHub token.
+
+backend:
+  name: github
+  repo: ruchikakapur6/tree-fintech
+  branch: master
+  auth_methods: [token]
+  commit_messages:
+    create: 'New insight: {{slug}}'
+    update: 'Update insight: {{slug}}'
+    delete: 'Delete insight: {{slug}}'
+
+site_url: https://tree-fintech-production.up.railway.app
+display_url: https://tree-fintech-production.up.railway.app/insights.html
+logo_url: /favicon.png
+
+media_folder: images/uploads
+public_folder: /images/uploads
+
+collections:
+  - name: posts
+    label: Insights
+    label_singular: Insight
+    description: Articles shown on the Insights page. Publishing makes them live within a couple of minutes.
+    folder: posts
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    slug: '{{slug}}'
+    summary: '{{title}} ({{date}})'
+    sortable_fields: [date, title]
+    preview_path: 'insights.html#{{slug}}'
+    fields:
+      - { name: title, label: Title, widget: string }
+      - name: date
+        label: Publish date
+        widget: datetime
+        format: 'YYYY-MM-DD'
+        time_format: false
+        default: '{{now}}'
+      - name: authors
+        label: Writers
+        widget: relation
+        collection: team
+        file: authors
+        value_field: 'authors.*.name'
+        search_fields: ['authors.*.name']
+        display_fields: ['authors.*.name']
+        multiple: true
+        min: 1
+        hint: Pick one or more people. Add new writers under Team first.
+      - name: summary
+        label: Summary
+        widget: text
+        hint: One or two sentences shown on the Insights page and under the title.
+      - name: tags
+        label: Tags
+        widget: list
+        required: false
+        hint: Optional, for example SAP Access Control or Internal Audit.
+      - name: draft
+        label: Save as draft (hidden from the site)
+        widget: boolean
+        default: false
+        required: false
+      - { name: body, label: Article, widget: markdown }
+
+  - name: team
+    label: Team
+    description: Everyone who can be credited as a writer.
+    files:
+      - name: authors
+        label: Writers
+        file: authors.json
+        fields:
+          - name: authors
+            label: Writers
+            label_singular: Writer
+            widget: list
+            summary: '{{name}}'
+            fields:
+              - { name: name, label: Full name, widget: string }
+              - { name: role, label: Role, widget: string, required: false }
+              - { name: bio, label: Short bio, widget: text, required: false }
+              - { name: linkedin, label: LinkedIn URL, widget: string, required: false }
+              - { name: photo, label: Photo, widget: image, required: false }
